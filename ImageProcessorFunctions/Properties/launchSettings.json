@@ -1,8 +1,8 @@
 {
   "profiles": {
-    "src": {
+    "ImageProcessorFunctions": {
       "commandName": "Project",
-      "commandLineArgs": "--port 7228",
+      "commandLineArgs": "--port 7106",
       "launchBrowser": false
     }
   }

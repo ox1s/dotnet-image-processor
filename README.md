@@ -55,7 +55,3 @@ Build a local serverless application that accepts user image uploads, stores the
 * [ ] Hitting the HTTP endpoint successfully stores a file in Azurite.
 * [ ] The Queue function triggers automatically upon upload.
 * [ ] A resized image appears in the `thumbnails` container within seconds of the upload.
-
----
-
-Это ТЗ описывает полный цикл разработки небольшого, но архитектурно правильного микросервиса. Какой язык программирования (C#, Python, Node.js) вы планируете использовать для реализации?

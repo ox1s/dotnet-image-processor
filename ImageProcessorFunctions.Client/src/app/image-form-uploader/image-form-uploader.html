@@ -1,0 +1,19 @@
+<div class="container">
+  <img class="background-photo" alt="Skeuo Radio"
+    src="https://hype4.academy/_next/image?url=%2F_next%2Fstatic%2Fmedia%2FskeuoRadio.1f5352aa.png&amp;w=1920&amp;q=75">
+  <div class="glass-card">
+    <form (submit)="submitImageForm($event)">
+      <label>
+        Choose image:
+        <input type="file" accept="image/*" (change)="onFileSelected($event)">
+      </label>
+      <button type="submit" [disabled]="!selectedFile() || submitting()">
+        @if (submitting()) {
+        Uploading image
+        } @else {
+        Upload image
+        }
+      </button>
+    </form>
+  </div>
+</div>
