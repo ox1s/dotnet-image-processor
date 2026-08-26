@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Http;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using MimeMapping;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Azure.Storage.Queues;
 
 namespace ImageProcessorFunctions;
 
@@ -21,9 +23,6 @@ public class UploadImage(ILogger<UploadImage> logger)
         {
             var form = await req.ReadFormAsync();
             var file = form.Files["file"];
-            var nameOfFile = form.Files["name"];
-
-            // var fileNameOnBlobStorage = $"{nameOfFile}-{Guid.NewGuid}";
 
             if (file == null || file.Length == 0)
             {
@@ -46,12 +45,13 @@ public class UploadImage(ILogger<UploadImage> logger)
             await containerClient.CreateIfNotExistsAsync(PublicAccessType.None);
 
             // Generate Blob name with folder structure
-            var folderPath = $"uploads/{DateTime.UtcNow:yyyyMMdd}";
-            var blobName = $"{folderPath}/{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.UtcNow:HHmmss}{Path.GetExtension(file.FileName)}";
+            var blobName = $"{Path.GetFileNameWithoutExtension(file.FileName)}-{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
             var blobClient = containerClient.GetBlobClient(blobName);
 
             using var stream = file.OpenReadStream();
             await blobClient.UploadAsync(stream, new BlobHttpHeaders { ContentType = contentType });
+
+            await SendQueueAsync(new QueueMessage(blobName), cs);
 
             // Return success response
             return new OkObjectResult(new
@@ -71,5 +71,16 @@ public class UploadImage(ILogger<UploadImage> logger)
             };
         }
 
+    }
+    private async Task SendQueueAsync(QueueMessage message, CancellationToken cs)
+    {
+        logger.LogInformation("Sending to queue");
+        string queueName = "image-tasks-queue";
+        var connectionString = Environment.GetEnvironmentVariable("AzureWebJobsStorage");
+
+        var queueClient = new QueueClient(connectionString, queueName);
+        await queueClient.CreateIfNotExistsAsync();
+
+        await queueClient.SendMessageAsync(JsonSerializer.Serialize(message), cs);
     }
 }
